@@ -1,5 +1,6 @@
 import os
 import tkinter as tk
+from xml.sax.saxutils import escape
 from tkinter import filedialog, messagebox, ttk
 
 import pandas as pd
@@ -70,6 +71,7 @@ class ExcelConverter:
             return
         output_dir = self.output_dir.get().strip() or os.path.dirname(source)
         try:
+            os.makedirs(output_dir, exist_ok=True)
             sheets = pd.read_excel(source, sheet_name=None, dtype=object)
             if not sheets:
                 raise ValueError("The workbook does not contain any worksheets.")
@@ -100,10 +102,12 @@ class ExcelConverter:
             if df.empty and len(df.columns) == 0:
                 story.append(Paragraph("This worksheet is empty.", styles["BodyText"]))
             else:
-                data = [[Paragraph(self._cell_text(c), styles["BodyText"]) for c in df.columns]]
+                data = [[Paragraph(escape(self._cell_text(c)), styles["BodyText"]) for c in df.columns]]
                 for row in df.itertuples(index=False, name=None):
-                    data.append([Paragraph(self._cell_text(v), styles["BodyText"]) for v in row])
-                table = Table(data, repeatRows=1, hAlign="LEFT")
+                    data.append([Paragraph(escape(self._cell_text(v)), styles["BodyText"]) for v in row])
+                available_width = landscape(A4)[0] - 48
+                column_width = available_width / max(1, len(df.columns))
+                table = Table(data, colWidths=[column_width] * max(1, len(df.columns)), repeatRows=1, hAlign="LEFT")
                 table.setStyle(TableStyle([
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#24476B")),
                     ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
