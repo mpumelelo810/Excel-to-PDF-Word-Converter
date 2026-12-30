@@ -97,7 +97,7 @@ class ExcelConverter:
         styles = getSampleStyleSheet()
         story = []
         for name, df in sheets.items():
-            story.append(Paragraph(str(name), styles["Heading2"]))
+            story.append(Paragraph(escape(str(name)), styles["Heading2"]))
             story.append(Spacer(1, 8))
             if df.empty and len(df.columns) == 0:
                 story.append(Paragraph("This worksheet is empty.", styles["BodyText"]))
