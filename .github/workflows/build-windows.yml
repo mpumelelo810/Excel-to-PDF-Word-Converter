@@ -29,8 +29,11 @@ jobs:
       - name: Build standalone application
         run: pyinstaller --noconfirm --clean --onefile --windowed --name ExcelConverter app.py
 
+      - name: Prepare installer output folder
+        run: New-Item -ItemType Directory -Force -Path installer
+
       - name: Build installer
-        uses: Minionguyjpro/Inno-Setup-Action@v1.2.5
+        uses: Minionguyjpro/Inno-Setup-Action@v1.2.8
         with:
           path: ExcelConverter.iss
           options: /O+
